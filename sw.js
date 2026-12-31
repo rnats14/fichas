@@ -1,5 +1,5 @@
 // Sirve la app descifrada que hay en este aparato; si no la hay, la pantalla de acceso.
-const APP = 'fichas-app', BASE = 'fichas-base-19f3e808';
+const APP = 'fichas-app', BASE = 'fichas-base-8ec008c8';
 const FILES = ['./', 'abrir.js', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(BASE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('fichas-') && x !== APP && x !== BASE).map(x => caches.delete(x)))).then(() => self.clients.claim())));

@@ -17,7 +17,10 @@
     await kv('readwrite', s => { s.put(mat, 'clave'); return s.put(v, 'version'); });
   }
   if ($('acceso')) { // pantalla de acceso
-    const say = (t, busy) => { $('m').textContent = t; $('ok').disabled = !!busy; };
+    let l; try { l = localStorage.getItem('idioma'); } catch {} l = l || (navigator.language || '').slice(0, 2);
+    const X = { en: { 'Clave de acceso': 'Access key', 'Entrar': 'Enter', 'Abriendo…': 'Opening…', 'Esa clave no es correcta.': 'That key is not correct.', 'No hay conexión. La primera vez hace falta internet.': 'No connection. You need internet the first time.', 'No se puede abrir en este navegador. Prueba fuera del modo privado.': "It can't open in this browser. Try outside private mode." }, ca: { 'Clave de acceso': "Clau d'accés", 'Entrar': 'Entra', 'Abriendo…': 'Obrint…', 'Esa clave no es correcta.': 'Aquesta clau no és correcta.', 'No hay conexión. La primera vez hace falta internet.': 'No hi ha connexió. La primera vegada cal internet.', 'No se puede abrir en este navegador. Prueba fuera del modo privado.': 'No es pot obrir en aquest navegador. Prova-ho fora del mode privat.' } }[l], tx = t => X && X[t] || t;
+    if (X) { document.documentElement.lang = l; $('k').previousSibling.data = tx('Clave de acceso'); $('ok').textContent = tx('Entrar'); }
+    const say = (t, busy) => { $('m').textContent = tx(t); $('ok').disabled = !!busy; };
     const enter = async mat => {
       say('Abriendo…', true);
       try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; await install(await mat); location.replace('./'); }
