@@ -23,18 +23,18 @@
     const say = (t, busy) => { $('m').textContent = tx(t); $('ok').disabled = !!busy; };
     const enter = async mat => {
       say('Abriendo…', true);
-      try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; await install(await mat); location.replace('./'); }
+      try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; await install(await mat); location.replace('./' + location.search); }
       catch (e) { say(e.message === 'clave' ? 'Esa clave no es correcta.' : e.message === 'red' || e instanceof TypeError ? 'No hay conexión. La primera vez hace falta internet.' : 'No se puede abrir en este navegador. Prueba fuera del modo privado.'); }
     };
     if (!('serviceWorker' in navigator) || !window.crypto?.subtle) say('No se puede abrir en este navegador. Prueba fuera del modo privado.', true);
     else {
       $('acceso').onsubmit = e => { e.preventDefault(); if ($('k').value.trim()) enter(material($('k').value)); };
       const h = decodeURIComponent(location.hash.slice(1));
-      if (h) { $('k').value = h; history.replaceState(null, '', './'); enter(material(h)); }
+      if (h) { $('k').value = h; history.replaceState(null, '', './' + location.search); enter(material(h)); }
       else kv('readonly', s => s.get('clave')).then(m => m && enter(m)).catch(() => {});
     }
   } else { // app abierta: si hay version nueva, la prepara para la proxima vez
-    if (location.hash) history.replaceState(null, '', './');
+    if (location.hash) history.replaceState(null, '', './' + location.search); // la invitacion y la vuelta de Google van tras ?
     addEventListener('load', async () => { try { if (await version() !== await kv('readonly', s => s.get('version'))) await install(await kv('readonly', s => s.get('clave'))); } catch {} });
   }
 }
